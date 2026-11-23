@@ -7,7 +7,7 @@ const getUser = async (req, res) => {
   const { user: { userName } } = req;
 
   try {
-    const userData = await User.findOne({ userName });
+    const userData = await User.findOne({ userName }).select('-password');
     if (!userData) {
       return res.status(StatusCodes.NOT_FOUND).json({ msg: `No user found: ${userName}` });
     }
@@ -23,7 +23,7 @@ const getOtherUser = async (req, res) => {
   const { id: userName } = req.params;
 
   try {
-    const userData = await User.findOne({ userName });
+    const userData = await User.findOne({ userName }).select('-password -email');
     if (!userData) {
       return res.status(StatusCodes.NOT_FOUND).json({ msg: `No user found: ${userName}` });
     }
@@ -48,7 +48,7 @@ const addFriend = async (req, res) => {
       { userName },
       { $addToSet: { friends: friendUserName } }, // avoid duplicates
       { new: true }
-    );
+    ).select('-password');
 
     return res.status(StatusCodes.OK).json({ msg: `${friendUserName} added to your friends`, user });
   } catch (err) {
@@ -67,7 +67,7 @@ const removeFriend = async (req, res) => {
       { userName },
       { $pull: { friends: friendUserName } },
       { new: true }
-    );
+    ).select('-password');
 
     return res.status(StatusCodes.OK).json({ msg: `${friendUserName} removed from your friends`, user });
   } catch (err) {

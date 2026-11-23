@@ -1,4 +1,4 @@
-// require('dotenv').config();
+require('dotenv').config();
 // require('express-async-errors');
 
 // const express = require('express');
@@ -34,10 +34,12 @@
 // const authRouter = require('./routes/auth');
 // const questionsRouter = require('./routes/questions');
 // const userRouter = require('./routes/user');
+const compileRouter = require('./routes/compile');
 
 // app.use('/api/v1/auth', authRouter);
 // app.use('/api/v1/questions', authenticateUser, questionsRouter);
 // app.use('/api/v1/user', authenticateUser, userRouter);
+app.use('/api/v1/compile', compileRouter);
 
 // // 404 Middleware
 // app.use(notFoundMiddleware);
@@ -70,6 +72,7 @@
 //   console.log('Socket connected:', socket.id);
 
 //   socket.on(ACTIONS.JOIN, ({ roomId, username }) => {
+    const existingSockets = Array.from(io.sockets.adapter.rooms.get(roomId) || []);
 //     userSocketMap[socket.id] = username;
 //     socket.join(roomId);
 //     const clients = getAllConnectedClients(roomId);
@@ -159,16 +162,15 @@ const app = express();
 const allowedOrigins = [
   'http://localhost:5173',
   'https://zcoder-nu.vercel.app',
-];
+  process.env.FRONTEND_URL,
+].filter(Boolean);
 
 const isAllowedOrigin = (origin) => {
   if (!origin) return true; // Postman, server-to-server
 
   if (allowedOrigins.includes(origin)) return true;
 
-  // allow ALL Vercel preview deployments
-  if (origin.endsWith('.vercel.app')) return true;
-
+  
   return false;
 };
 
@@ -277,6 +279,10 @@ io.on('connection', (socket) => {
         socketId: socket.id,
       });
     });
+
+    if (existingSockets.length > 0) {
+      io.to(existingSockets[0]).emit(ACTIONS.REQUEST_SYNC, { targetSocketId: socket.id });
+    }
   });
 
   socket.on(ACTIONS.CODE_CHANGE, ({ roomId, code }) => {
@@ -284,7 +290,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on(ACTIONS.SYNC_CODE, ({ socketId, code }) => {
-    io.to(socketId).emit(ACTIONS.CODE_CHANGE, { code });
+    io.to(socketId).emit(ACTIONS.SYNC_CODE, { code });
   });
 
   socket.on('disconnecting', () => {

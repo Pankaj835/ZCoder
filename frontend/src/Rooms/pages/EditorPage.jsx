@@ -6,6 +6,7 @@ import { initSocket } from '../socket';
 import { useLocation, useNavigate, Navigate, useParams } from 'react-router-dom';
 import ACTIONS from '../Actions';
 import './Editorpage.css';
+
 const EditorPage = () => {
   const socketRef = useRef(null);
   const codeRef = useRef('');
@@ -13,42 +14,40 @@ const EditorPage = () => {
   const { roomId } = useParams();
   const reactNavigator = useNavigate();
   const [clients, setClients] = useState([]);
-  const [code, setCode] = useState('');  
-
-  
-  if (!location.state?.username) {
-    return <Navigate to="/" />;
-  }
+  const [code, setCode] = useState('');
 
   useEffect(() => {
+    if (!location.state?.username) return;
+
     const handleErrors = (error) => {
       console.error('Socket error:', error);
       toast.error('Socket connection failed, try again later.');
       reactNavigator('/rooms');
     };
 
-    const handleJoined = ({ clients, username, socketId }) => {
+    const handleJoined = ({ clients, username }) => {
       if (username !== location.state?.username) {
         toast.success(`${username} joined the room.`);
-        console.log(`${username} joined`);
       }
       setClients(clients);
+    };
 
-      // Sync code with the new user who joined
+    const handleRequestSync = ({ targetSocketId }) => {
       socketRef.current?.emit(ACTIONS.SYNC_CODE, {
         code: codeRef.current,
-        socketId,
+        socketId: targetSocketId,
       });
     };
 
     const handleDisconnected = ({ socketId, username }) => {
-      toast.success(`${username} left the room.`);
+      if (username) {
+        toast.success(`${username} left the room.`);
+      }
       setClients(prev => prev.filter(client => client.socketId !== socketId));
     };
 
     const handleSyncCode = ({ code }) => {
-      console.log("Received SYNC_CODE with code:", code);
-      setCode(code);       
+      setCode(code);
       codeRef.current = code;
     };
 
@@ -60,6 +59,7 @@ const EditorPage = () => {
         socketRef.current.on('connect_failed', handleErrors);
 
         socketRef.current.on(ACTIONS.JOINED, handleJoined);
+        socketRef.current.on(ACTIONS.REQUEST_SYNC, handleRequestSync);
         socketRef.current.on(ACTIONS.DISCONNECTED, handleDisconnected);
         socketRef.current.on(ACTIONS.SYNC_CODE, handleSyncCode);
 
@@ -79,12 +79,17 @@ const EditorPage = () => {
         socketRef.current.off('connect_error', handleErrors);
         socketRef.current.off('connect_failed', handleErrors);
         socketRef.current.off(ACTIONS.JOINED, handleJoined);
+        socketRef.current.off(ACTIONS.REQUEST_SYNC, handleRequestSync);
         socketRef.current.off(ACTIONS.DISCONNECTED, handleDisconnected);
         socketRef.current.off(ACTIONS.SYNC_CODE, handleSyncCode);
         socketRef.current.disconnect();
       }
     };
   }, [location.state?.username, reactNavigator, roomId]);
+
+  if (!location.state?.username) {
+    return <Navigate to="/" />;
+  }
 
   const copyRoomId = async () => {
     try {
@@ -116,15 +121,16 @@ const EditorPage = () => {
       </div>
       <div className="editorWrap">
         <div className="editor-container">
-        <Editor
-          socketRef={socketRef}
-          roomId={roomId}
-          onCodeChange={(code) => {  
-            codeRef.current = code;
-            setCode(code);
-          }}
-        />
-      </div>
+          <Editor
+            socketRef={socketRef}
+            roomId={roomId}
+            code={code}
+            onCodeChange={(newCode) => {
+              codeRef.current = newCode;
+              setCode(newCode);
+            }}
+          />
+        </div>
       </div>
     </div>
   );

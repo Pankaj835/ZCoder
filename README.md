@@ -12,7 +12,6 @@ ZCoder is a **full-stack collaborative coding platform** that allows multiple us
 - 🔐 **User Authentication** – Secure login and signup using JWT.
 - ⚙️ **Multi-Language Execution** – Supports execution of code in different languages via an integrated compiler API.
 - 📚 **Bookmark & Manage Problems** – Users can bookmark coding problems for later practice.
-- 🧠 **Contest Tracker** – Displays upcoming coding contests from major platforms.
 - ☁️ **Backend Integration** – APIs built with Node.js and Express for efficient data flow.
 - 🗄️ **Database** – MongoDB for managing users, sessions, and problem data.
 
@@ -20,7 +19,7 @@ ZCoder is a **full-stack collaborative coding platform** that allows multiple us
 
 ## 🛠️ Tech Stack
 
-**Frontend:** React.js, Redux, Tailwind CSS  
+**Frontend:** React.js, Vite, Monaco Editor, CodeMirror  
 **Backend:** Node.js, Express.js  
 **Database:** MongoDB  
 **Real-Time Communication:** WebSockets / Socket.IO  
@@ -34,11 +33,11 @@ Follow these steps to run the project locally:
 
 ```bash
 # Clone the repository
-git clone https://github.com/Pankaj835/ZCoder.git
+git clone [https://github.com/Pankaj835/ZCoder.git](https://github.com/Pankaj835/ZCoder.git)
 cd ZCoder
 
 # Install dependencies for frontend and backend
-cd client
+cd frontend
 npm install
 cd ../server
 npm install
@@ -46,12 +45,13 @@ npm install
 # Create .env file in /server with:
 # MONGO_URI=your_mongodb_connection_string
 # JWT_SECRET=your_secret_key
+# JUDGE0_API_KEY=your_rapidapi_judge0_key
 # PORT=5000 (or any available port)
 
 # Run the backend
-npm start
+npm run dev
 
 # Run the frontend
-cd ../client
-npm start
+cd ../frontend
+npm run dev
 ```
