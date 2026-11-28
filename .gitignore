@@ -17,3 +17,6 @@ yarn-error.log*
 
 # OS files
 .DS_Store
+
+# User uploads (avatars) - stored on the server, not in git
+server/uploads/*

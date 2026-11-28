@@ -33,7 +33,7 @@ Follow these steps to run the project locally:
 
 ```bash
 # Clone the repository
-git clone [https://github.com/Pankaj835/ZCoder.git](https://github.com/Pankaj835/ZCoder.git)
+git clone https://github.com/Pankaj835/ZCoder.git
 cd ZCoder
 
 # Install dependencies for frontend and backend
@@ -45,8 +45,13 @@ npm install
 # Create .env file in /server with:
 # MONGO_URI=your_mongodb_connection_string
 # JWT_SECRET=your_secret_key
+# JWT_LIFETIME=30d
 # JUDGE0_API_KEY=your_rapidapi_judge0_key
+# FRONTEND_URL=http://localhost:5173
 # PORT=5000 (or any available port)
+#
+# Create .env file in /frontend with:
+# VITE_BACKEND_URL=http://localhost:5000  (must match the backend PORT)
 
 # Run the backend
 npm run dev

@@ -6,7 +6,10 @@ const { BadRequestError, UnauthenticatedError } = require('../errors');
 const register = async (req, res) => {
   try {
     const { email, password, userName } = req.body;
-    const avatar = req.file ? req.file.path.replace(/\\/g, "/") : ""; // Ensure path is web-safe
+    if ([email, password, userName].some((v) => v !== undefined && typeof v !== 'string')) {
+      return res.status(StatusCodes.BAD_REQUEST).json({ message: 'Invalid input' });
+    }
+    const avatar = req.file ? `uploads/${req.file.filename}` : ''; // web path served by /uploads
 
     if (!email || !password || !userName) {
       return res.status(StatusCodes.BAD_REQUEST).json({ message: 'Please provide email, password, and username' });
@@ -40,6 +43,9 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   try {
     const { userName, password } = req.body;
+    if (typeof userName !== 'string' || typeof password !== 'string') {
+      return res.status(StatusCodes.BAD_REQUEST).json({ message: 'Please provide username and password' });
+    }
 
     if (!userName || !password) {
       return res.status(StatusCodes.BAD_REQUEST).json({ message: 'Please provide username and password' });

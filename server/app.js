@@ -141,6 +141,12 @@ io.on('connection', (socket) => {
 const PORT = process.env.PORT || 5000;
 
 const start = async () => {
+  const missing = ['MONGO_URI', 'JWT_SECRET'].filter((k) => !process.env[k]);
+  if (missing.length) {
+    console.error(`❌ Missing required environment variables: ${missing.join(', ')}`);
+    process.exit(1);
+  }
+
   try {
     await connectDB();
     console.log('✅ Connected to MongoDB');
