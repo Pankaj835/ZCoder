@@ -139,7 +139,17 @@ ul {
 }
 
 .account-form-fields.sign-up {
-  max-height: 250px;
+  max-height: none;
+}
+
+.avatar-label {
+  font-size: 0.9rem;
+  color: #46319c;
+  margin-bottom: 6px;
+}
+
+.avatar-label span {
+  color: #9b8bc4;
 }
 
 .account-form-fields > input {

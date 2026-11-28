@@ -1,0 +1,114 @@
+.runPanel {
+  flex: 0 0 auto;
+  height: 250px;
+  display: flex;
+  flex-direction: column;
+  background-color: #161b22;
+  border-top: 1px solid #333;
+}
+
+.runBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #262c36;
+}
+
+.runSelect {
+  background: #0d1117;
+  color: #e6edf3;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+}
+
+.runBtn {
+  background: linear-gradient(to right, #7b1fa2, #512da8);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 26px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.runBtn:hover:not(:disabled) {
+  background: linear-gradient(to right, #6a1b9a, #4527a0);
+}
+
+.runBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.runMeta {
+  margin-left: auto;
+  color: #8b93a1;
+  font-size: 0.85rem;
+}
+
+.runBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  padding: 10px 16px 14px;
+}
+
+.runCol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.runCol label {
+  color: #a3a8b8;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.runCol textarea,
+.runOutput {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 12px;
+  background: #0d1117;
+  color: #e6edf3;
+  border: 1px solid #333;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  resize: none;
+  overflow: auto;
+}
+
+.runOutput {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.runCol textarea:focus {
+  outline: none;
+  border-color: #7b1fa2;
+}
+
+.runBtn:focus-visible,
+.runSelect:focus-visible {
+  outline: 2px solid #b388ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 800px) {
+  .runPanel {
+    height: 330px;
+  }
+  .runBody {
+    flex-direction: column;
+  }
+}

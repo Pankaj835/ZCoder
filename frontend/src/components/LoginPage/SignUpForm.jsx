@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Signin.css";
 
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000').replace(/\/$/, '');
+
 const SignUpForm = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -11,47 +13,6 @@ const SignUpForm = () => {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-  //   setError('');
-  //   setLoading(true);
-
-  //   const formData = new FormData();
-  //   formData.append('email', email);
-  //   formData.append('password', password);
-  //   formData.append('userName', userName);
-  //   if (avatar) {
-  //     formData.append('avatar', avatar);
-  //   }
-
-  //   try {
-  //     const response = await fetch('http://localhost:5000/api/v1/auth/register', {
-  //       method: 'POST',
-  //       body: formData
-  //     });
-
-  //     const data = await response.json();
-
-  //     if (!response.ok) {
-  //       throw new Error(data.message || data.msg || 'Registration failed');
-  //     }
-
-  //      localStorage.setItem('token', data.token);
-       
-  //     setEmail('');
-  //     setPassword('');
-  //     setUserName('');
-  //     setAvatar(null);
-
-  //     navigate('/signin');
-  //   } catch (error) {
-  //     setError(error.message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
 
   const handleSubmit = async (e) => {
   e.preventDefault();
@@ -67,7 +28,7 @@ const SignUpForm = () => {
   }
 
   try {
-    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/v1/auth/register`, {
+    const response = await fetch(`${BACKEND_URL}/api/v1/auth/register`, {
       method: 'POST',
       body: formData
     });
@@ -87,7 +48,11 @@ const SignUpForm = () => {
 
     navigate('/signin');
   } catch (error) {
-    setError(error.message);
+    setError(
+      error instanceof TypeError
+        ? `Cannot reach the server at ${BACKEND_URL}. Please check that the backend is running.`
+        : error.message
+    );
   } finally {
     setLoading(false);
   }
@@ -123,12 +88,15 @@ const SignUpForm = () => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        <label htmlFor="avatar" className="avatar-label">
+          Profile picture <span>(optional)</span>
+        </label>
         <input
           id="avatar"
           name="avatar"
           type="file"
-          accept="image/*"
-          onChange={(e) => setAvatar(e.target.files[0])}
+          accept="image/png, image/jpeg"
+          onChange={(e) => setAvatar(e.target.files[0] || null)}
         />
         {/* Optional: Avatar preview */}
         {avatar && (

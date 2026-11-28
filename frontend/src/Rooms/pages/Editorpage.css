@@ -102,3 +102,17 @@ body, html, #root {
 .clientList::-webkit-scrollbar-track {
   background-color: #161b22;
 }
+
+/* Let the code editor fill its area and scroll, now that the run panel sits below it */
+.editor-container {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.editor-container .cm-editor {
+  height: 100%;
+}
+
+.editor-container .cm-scroller {
+  overflow: auto;
+}
